@@ -1,0 +1,12 @@
+# Database credentials
+java_backend/db.properties
+.env
+.env.*
+
+# Generated files
+java_backend/out/
+__pycache__/
+*.pyc
+venv/
+.venv/
+node_modules/

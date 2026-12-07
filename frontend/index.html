@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerdantOS — Greenhouse Management System</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌿</div>
+        <div>
+          <h1 class="brand-title">VerdantOS</h1>
+          <p class="brand-sub">Greenhouse Management</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-tab="plants">
+          <span class="nav-icon">🌱</span><span>Plant Management</span>
+        </button>
+        <button class="nav-btn" data-tab="inventory">
+          <span class="nav-icon">📦</span><span>Inventory</span>
+        </button>
+        <button class="nav-btn" data-tab="watering">
+          <span class="nav-icon">💧</span><span>Watering Schedule</span>
+        </button>
+        <button class="nav-btn" data-tab="employees">
+          <span class="nav-icon">👩‍🌾</span><span>Employees</span>
+        </button>
+        <button class="nav-btn" data-tab="reports">
+          <span class="nav-icon">📈</span><span>Maintenance & Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-status">
+        <h3>System Stack Health</h3>
+        <div class="status-row">
+          <span>Java OOP API</span>
+          <span id="status-java" class="badge badge-muted">Checking...</span>
+        </div>
+        <div class="status-row">
+          <span>MySQL JDBC</span>
+          <span id="status-mysql" class="badge badge-muted">Checking...</span>
+        </div>
+        <div class="status-row">
+          <span>Python DSA</span>
+          <span id="status-python" class="badge badge-muted">Checking...</span>
+        </div>
+        <button id="btn-refresh-all" class="btn btn-outline btn-sm btn-full">↻ Refresh All Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h2 id="page-title">Operations Dashboard</h2>
+            <p id="page-subtitle" class="subtitle">Real-time overview powered by Java JDBC, MySQL &amp; Python DSA</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="clock-display" class="pill-info"></span>
+        </div>
+      </header>
+
+      <!-- Global System Alert Banner (shown if MySQL or Python DSA is disconnected) -->
+      <div id="system-alert" class="alert-banner hidden"></div>
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Plants</span>
+            <strong class="kpi-value" id="kpi-plants">—</strong>
+            <span class="kpi-meta" id="kpi-avg-health">Avg health: —</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Due Watering</span>
+            <strong class="kpi-value text-warn" id="kpi-watering">—</strong>
+            <span class="kpi-meta" id="kpi-queue-size">FIFO Queue: —</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Low Stock Alerts</span>
+            <strong class="kpi-value text-danger" id="kpi-low-stock">—</strong>
+            <span class="kpi-meta" id="kpi-inv-value">Stock Value: —</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Active Staff &amp; Zones</span>
+            <strong class="kpi-value" id="kpi-staff">—</strong>
+            <span class="kpi-meta" id="kpi-maint-pending">Pending Maint: —</span>
+          </article>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-header">
+              <h3>🏡 Greenhouse Zones &amp; Climate</h3>
+              <button class="btn btn-primary btn-sm" id="btn-open-gh-modal">+ Add Zone</button>
+            </div>
+            <div id="greenhouse-cards" class="zone-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>⚡ Polymorphic Schedulable Alerts</h3>
+              <span class="pill-tag">Java Interface: Schedulable</span>
+            </div>
+            <ul id="schedulable-alerts-list" class="feed-list"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>📚 Recent Greenhouse Activity Stack (Python LIFO)</h3>
+            <span class="pill-tag">O(1) Push / Pop</span>
+          </div>
+          <ul id="dashboard-activity-list" class="feed-list"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 2: PLANT MANAGEMENT -->
+      <section id="tab-plants" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h3>🌱 Plant Records &amp; Python DSA Search/Sort</h3>
+              <p class="muted">CRUD persisted in MySQL via Java JDBC; Search &amp; Sort powered by Python DSA algorithms.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-plant">+ Add Plant</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-group grow">
+              <input type="text" id="plant-search-input" placeholder="Search plant name, ID, category..." />
+              <select id="plant-search-algo" title="Python Search Algorithm">
+                <option value="linear">Linear Search O(n)</option>
+                <option value="binary_id">Binary Search by ID O(log n)</option>
+                <option value="binary_name">Binary Search by Name O(log n)</option>
+              </select>
+              <button class="btn btn-secondary" id="btn-run-dsa-search">Run Search</button>
+              <button class="btn btn-outline" id="btn-reset-plant-search">Reset</button>
+            </div>
+            <div class="toolbar-group">
+              <select id="plant-category-filter">
+                <option value="All">All Categories</option>
+                <option value="Vegetable">Vegetable</option>
+                <option value="Herb">Herb</option>
+                <option value="Flower">Flower</option>
+                <option value="Succulent">Succulent</option>
+                <option value="Tropical">Tropical</option>
+                <option value="Fruit">Fruit</option>
+              </select>
+              <select id="plant-sort-by">
+                <option value="plant_id">Sort: ID</option>
+                <option value="common_name">Sort: Name</option>
+                <option value="health_score">Sort: Health Score</option>
+                <option value="next_watering_date">Sort: Next Watering</option>
+              </select>
+              <select id="plant-sort-algo">
+                <option value="merge">Merge Sort O(n log n)</option>
+                <option value="quick">Quick Sort O(n log n)</option>
+              </select>
+              <select id="plant-sort-order">
+                <option value="asc">Asc</option>
+                <option value="desc">Desc</option>
+              </select>
+              <button class="btn btn-secondary" id="btn-run-dsa-sort">Sort</button>
+            </div>
+          </div>
+
+          <div id="dsa-metrics-bar" class="metrics-bar hidden"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Common / Scientific Name</th>
+                  <th>Category</th>
+                  <th>Greenhouse</th>
+                  <th>Stage</th>
+                  <th>Health</th>
+                  <th>Next Watering</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="plants-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INVENTORY -->
+      <section id="tab-inventory" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h3>📦 Greenhouse Inventory &amp; Hash Map SKU Lookup</h3>
+              <p class="muted">MySQL CRUD via InventoryDAO + O(1) SKU Dictionary lookup via Python InventoryDictionary.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-inventory">+ Add Item</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input type="text" id="sku-lookup-input" placeholder="Enter SKU (e.g. SEED-TOM-01)" />
+              <button class="btn btn-secondary" id="btn-sku-lookup">O(1) SKU Lookup</button>
+            </div>
+            <div class="toolbar-group">
+              <input type="text" id="inv-filter-text" placeholder="Filter items..." />
+              <select id="inv-category-filter">
+                <option value="All">All Categories</option>
+                <option value="Seeds">Seeds</option>
+                <option value="Fertilizer">Fertilizer</option>
+                <option value="Soil">Soil</option>
+                <option value="Pesticide">Pesticide</option>
+                <option value="Tools">Tools</option>
+                <option value="Sensors">Sensors</option>
+                <option value="Irrigation">Irrigation</option>
+              </select>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="inv-low-only" /> Low Stock Only
+              </label>
+            </div>
+          </div>
+
+          <div id="sku-lookup-result" class="metrics-bar hidden"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Item Name</th>
+                  <th>Category</th>
+                  <th>Quantity</th>
+                  <th>Reorder At</th>
+                  <th>Unit Cost</th>
+                  <th>Supplier</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: WATERING SCHEDULE -->
+      <section id="tab-watering" class="tab-panel">
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>💧 FIFO Watering Queue</h3>
+                <p class="muted">Python deque queue ordered by due date. Dequeue updates MySQL &amp; Activity Stack.</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-primary" id="btn-dequeue-water">✓ Water Next (Dequeue)</button>
+                <button class="btn btn-outline" id="btn-rebuild-queue">↻ Rebuild Queue</button>
+              </div>
+            </div>
+
+            <div id="next-watering-highlight" class="highlight-box"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pos</th>
+                    <th>Plant</th>
+                    <th>Zone</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                  </tr>
+                </thead>
+                <tbody id="watering-queue-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>📚 Activity Stack (LIFO)</h3>
+                <p class="muted">Tracks recent operations across Java JDBC &amp; Python DSA.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-pop-activity">Pop Top Activity</button>
+            </div>
+
+            <div class="toolbar">
+              <input type="text" id="custom-activity-input" placeholder="Log manual greenhouse observation..." />
+              <button class="btn btn-secondary btn-sm" id="btn-push-activity">Push to Stack</button>
+            </div>
+
+            <ul id="watering-activity-stack" class="feed-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EMPLOYEES -->
+      <section id="tab-employees" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h3>👩‍🌾 Employee &amp; Shift Management</h3>
+              <p class="muted">Manage botanists, technicians, caretakers, and greenhouse zone assignments.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-employee">+ Add Employee</button>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="emp-search-input" placeholder="Search employee name, email, department..." />
+            <select id="emp-role-filter">
+              <option value="All">All Roles</option>
+              <option value="Botanist">Botanist</option>
+              <option value="Technician">Technician</option>
+              <option value="Caretaker">Caretaker</option>
+              <option value="Supervisor">Supervisor</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Full Name</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Assigned Zone</th>
+                  <th>Shift</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employees-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: MAINTENANCE & REPORTS -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap">
+            <div>
+              <h3>🛠️ Maintenance Operations</h3>
+              <p class="muted">Track HVAC, irrigation, pest control, and sensor calibration tasks.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-maintenance">+ Schedule Maintenance</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Task Title</th>
+                  <th>Type</th>
+                  <th>Greenhouse</th>
+                  <th>Assigned Staff</th>
+                  <th>Priority</th>
+                  <th>Scheduled</th>
+                  <th>Cost</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="maintenance-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-header">
+              <h3>📊 Plant Distribution by Category</h3>
+              <button class="btn btn-outline btn-sm" id="btn-export-report">⬇ Export JSON Report</button>
+            </div>
+            <div id="category-bars" class="bar-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🌡️ Greenhouse Climate &amp; Health Summary</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Greenhouse</th>
+                    <th>Climate</th>
+                    <th>Temp</th>
+                    <th>Humidity</th>
+                    <th>Plants</th>
+                    <th>Avg Health</th>
+                  </tr>
+                </thead>
+                <tbody id="report-gh-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Dynamic Modal Dialog -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal Title</h3>
+        <button id="modal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
